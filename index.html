@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Break Tracker" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Winter Break Tracker (Dec 15 – Jan 5)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.15);
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --purple: #a855f7;
+      --purple-dim: rgba(168, 85, 247, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom) 14px;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 18px 0 48px 0;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-block p {
+      margin: 3px 0 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .date-nav button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .date-nav button:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .date-nav button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .date-display {
+      text-align: center;
+      min-width: 136px;
+    }
+
+    .date-display .day-num {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .date-display .date-str {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .task-card.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.06), var(--card));
+    }
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid var(--muted);
+      background: transparent;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .task-card.done .check-btn {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .task-info h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .task-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-overtime {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .badge-bank {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .badge-covered {
+      background: var(--purple-dim);
+      color: #d8b4fe;
+    }
+
+    .task-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hours-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      gap: 4px;
+    }
+
+    .hours-input-wrap input {
+      width: 46px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+    }
+
+    .hours-input-wrap span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .bank-banner {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    .bank-banner strong {
+      color: #fcd34d;
+    }
+
+    .redeem-btn {
+      background: var(--amber);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .master-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      z-index: 1;
+      font-weight: 600;
+    }
+
+    .cell-dot {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .dot-empty { background: #0f172a; color: var(--muted); }
+    .dot-done { background: var(--green-dim); color: var(--green); }
+    .dot-extra { background: var(--green); color: #0f172a; }
+    .dot-banked { background: var(--purple-dim); color: #d8b4fe; }
+
+    .footer-tools {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tool-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 560px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>Winter Break Habit &amp; Bank Tracker</h1>
+        <p>Dec 15, 2026 – Jan 5, 2027 &bull; 22-Day Sprint (9.5h/day Active)</p>
+      </div>
+      <div class="date-nav">
+        <button id="prevDayBtn" title="Previous Day">&larr;</button>
+        <div class="date-display">
+          <div class="day-num" id="dayLabel">DAY 1 OF 22</div>
+          <div class="date-str" id="dateLabel">Tue, Dec 15</div>
+        </div>
+        <button id="nextDayBtn" title="Next Day">&rarr;</button>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Today's Progress</div>
+        <div class="stat-value" id="todayHoursStat">0.0 / 9.5h</div>
+        <div class="stat-sub" id="todayTasksStat">0 of 10 tasks completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Banked Surplus</div>
+        <div class="stat-value" style="color: var(--amber);" id="totalBankStat">0.0h</div>
+        <div class="stat-sub">Available for future days</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">22-Day Cumulative</div>
+        <div class="stat-value" style="color: var(--green);" id="cumulHoursStat">0.0 / 209.0h</div>
+        <div class="stat-sub" id="cumulPctStat">0% of 22-day target</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabToday">Daily Check-In</button>
+      <button class="tab-btn" id="tabMaster">22-Day Master Log</button>
+    </div>
+
+    <div id="todayView" class="task-list"></div>
+
+    <div id="masterView" class="master-wrap hidden">
+      <table id="masterTable"></table>
+    </div>
+
+    <div class="footer-tools">
+      <span id="saveStatus">Saved automatically on this device</span>
+      <div class="tool-btns">
+        <button class="quick-btn" id="jumpTodayBtn">Jump to Today</button>
+        <button class="quick-btn" id="exportBtn">Export JSON</button>
+        <button class="quick-btn" id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TASKS = [
+      { id: "trading_bloomberg", name: "Trading, Options & Bloomberg (BFF / BMC / BQL)", sub: "Days 1–8: BFF, BMC & BQL • Days 9–22: Charts, Options, Long/Short, Futures & Paper Trading", target: 2.5 },
+      { id: "coding", name: "Coding (Python & Simulations)", sub: "Python fundamentals, BQL queries & Monte Carlo probability simulations", target: 1.5 },
+      { id: "prob_math", name: "Probability, Logic & Math Refreshers", sub: "Expected value, combinatorics & brain teasers (Velocity Labs / CHF Risk)", target: 1.0 },
+      { id: "finance_macro", name: "Finance, Macro/Micro & Accounting", sub: "3 financial statements, multiples & Fed/macro market drivers (PMT / CHF)", target: 1.0 },
+      { id: "chess", name: "Chess", sub: "Daily tactical & strategic sharpening", target: 1.0 },
+      { id: "basketball", name: "Basketball", sub: "Skill work, shooting & conditioning", target: 0.5 },
+      { id: "football", name: "Football Throwing", sub: "QB/WR route & throwing mechanics", target: 0.5 },
+      { id: "workouts", name: "Push / Pull-Ups / Workouts", sub: "Strength & physical discipline", target: 0.5 },
+      { id: "calls", name: "Calls (Friends & Cousins)", sub: "Stay connected with close friends & cousins", target: 0.5 },
+      { id: "music", name: "Music (Guitar / Piano / Singing)", sub: "0.5h/day avg (or 1.0h every other day)", target: 0.5 }
+    ];
+
+    const START_DATE = new Date(2026, 11, 15); // Dec 15, 2026
+    const TOTAL_DAYS = 22;
+    const STORAGE_KEY = "winter_break_tracker_v2_dec15";
+
+    function generateDates() {
+      const list = [];
+      for (let i = 0; i < TOTAL_DAYS; i++) {
+        const d = new Date(START_DATE);
+        d.setDate(START_DATE.getDate() + i);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        list.push({
+          index: i,
+          iso: `${yyyy}-${mm}-${dd}`,
+          label: d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }),
+          short: d.toLocaleDateString("en-US", { month: "numeric", day: "numeric" })
+        });
+      }
+      return list;
+    }
+
+    const DATES = generateDates();
+
+    function getDefaultDayIndex() {
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const found = DATES.findIndex(d => d.iso === todayIso);
+      if (found !== -1) return found;
+      if (now < START_DATE) return 0;
+      return TOTAL_DAYS - 1;
+    }
+
+    let state = loadState();
+    let currentDayIndex = getDefaultDayIndex();
+    let lastKnownCalendarDay = new Date().toDateString();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.logs === "object") return parsed;
+        }
+      } catch (e) {}
+      return { logs: {} };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const el = document.getElementById("saveStatus");
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        el.textContent = `Saved locally (${nowStr})`;
+      } catch (e) {
+        document.getElementById("saveStatus").textContent = "Storage warning: please export backup";
+      }
+    }
+
+    function getEntry(dateIso, taskId) {
+      if (!state.logs[dateIso]) state.logs[dateIso] = {};
+      if (!state.logs[dateIso][taskId]) {
+        state.logs[dateIso][taskId] = { actual: 0, bankedUsed: 0 };
+      }
+      return state.logs[dateIso][taskId];
+    }
+
+    function getAvailableBankBeforeDay(taskId, dayIndex) {
+      const task = TASKS.find(t => t.id === taskId);
+      let bank = 0;
+      for (let i = 0; i < dayIndex; i++) {
+        const entry = getEntry(DATES[i].iso, taskId);
+        const surplus = Math.max(0, entry.actual - task.target);
+        bank += surplus - (entry.bankedUsed || 0);
+      }
+      return Math.max(0, Number(bank.toFixed(2)));
+    }
+
+    function getTotalBankAcrossAllDays(taskId) {
+      const task = TASKS.find(t => t.id === taskId);
+      let bank = 0;
+      for (let i = 0; i < TOTAL_DAYS; i++) {
+        const entry = getEntry(DATES[i].iso, taskId);
+        const surplus = Math.max(0, entry.actual - task.target);
+        bank += surplus - (entry.bankedUsed || 0);
+      }
+      return Math.max(0, Number(bank.toFixed(2)));
+    }
+
+    function render() {
+      const currentDate = DATES[currentDayIndex];
+      document.getElementById("dayLabel").textContent = `DAY ${currentDayIndex + 1} OF ${TOTAL_DAYS}`;
+      document.getElementById("dateLabel").textContent = currentDate.label;
+      document.getElementById("prevDayBtn").disabled = currentDayIndex === 0;
+      document.getElementById("nextDayBtn").disabled = currentDayIndex === TOTAL_DAYS - 1;
+
+      const listEl = document.getElementById("todayView");
+      listEl.innerHTML = "";
+
+      let todayEffectiveHours = 0;
+      let todayTargetHours = 0;
+      let completedCount = 0;
+
+      TASKS.forEach(task => {
+        todayTargetHours += task.target;
+        const entry = getEntry(currentDate.iso, task.id);
+        const effectiveToday = Number((entry.actual + (entry.bankedUsed || 0)).toFixed(2));
+        const isDone = effectiveToday >= task.target;
+        if (isDone) completedCount++;
+        todayEffectiveHours += effectiveToday;
+
+        const overtimeToday = Math.max(0, Number((entry.actual - task.target).toFixed(2)));
+        const availableBank = getAvailableBankBeforeDay(task.id, currentDayIndex);
+
+        const card = document.createElement("div");
+        card.className = `task-card ${isDone ? "done" : ""}`;
+
+        let badgesHtml = `<span>Daily goal: <strong>${task.target}h</strong></span>`;
+        if (overtimeToday > 0) {
+          badgesHtml += `<span class="badge badge-overtime">+${overtimeToday}h Overtime Banked</span>`;
+        }
+        if ((entry.bankedUsed || 0) > 0) {
+          badgesHtml += `<span class="badge badge-covered">Covered by ${entry.bankedUsed}h banked</span>`;
+        } else if (availableBank > 0 && !isDone) {
+          badgesHtml += `<span class="badge badge-bank">${availableBank}h banked from earlier</span>`;
+        }
+
+        let bankBannerHtml = "";
+        if (!isDone && availableBank > 0) {
+          const needed = Number((task.target - effectiveToday).toFixed(2));
+          const canApply = Math.min(availableBank, needed);
+          bankBannerHtml = `
+            <div class="bank-banner">
+              <div>
+                <strong>Already did yesterday!</strong> You have <strong>${availableBank}h</strong> banked surplus for ${task.name}.
+              </div>
+              <button class="redeem-btn" data-action="redeem" data-id="${task.id}" data-amount="${canApply}">
+                Use ${canApply}h Banked
+              </button>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="task-main">
+            <div class="task-left">
+              <button class="check-btn" data-action="toggle" data-id="${task.id}" title="Toggle daily target">
+                ${isDone ? "✓" : ""}
+              </button>
+              <div class="task-info">
+                <h3>${task.name}</h3>
+                <div class="task-sub">${task.sub}</div>
+                <div class="task-meta">${badgesHtml}</div>
+              </div>
+            </div>
+            <div class="task-controls">
+              <button class="quick-btn" data-action="add" data-id="${task.id}" data-delta="0.5">+0.5h</button>
+              <button class="quick-btn" data-action="add" data-id="${task.id}" data-delta="1.0">+1.0h</button>
+              <div class="hours-input-wrap" title="Actual hours worked today">
+                <input type="number" step="0.25" min="0" max="24" value="${entry.actual}" data-action="input" data-id="${task.id}" />
+                <span>hrs</span>
+              </div>
+            </div>
+          </div>
+          ${bankBannerHtml}
+        `;
+
+        listEl.appendChild(card);
+      });
+
+      document.getElementById("todayHoursStat").textContent = `${todayEffectiveHours.toFixed(1)} / ${todayTargetHours.toFixed(1)}h`;
+      document.getElementById("todayTasksStat").textContent = `${completedCount} of ${TASKS.length} tasks completed`;
+
+      let totalBank = 0;
+      let totalActual22 = 0;
+      const totalTarget22 = TASKS.reduce((acc, t) => acc + t.target * TOTAL_DAYS, 0);
+
+      TASKS.forEach(task => {
+        totalBank += getTotalBankAcrossAllDays(task.id);
+        for (let i = 0; i < TOTAL_DAYS; i++) {
+          totalActual22 += getEntry(DATES[i].iso, task.id).actual;
+        }
+      });
+
+      document.getElementById("totalBankStat").textContent = `${totalBank.toFixed(1)}h`;
+      document.getElementById("cumulHoursStat").textContent = `${totalActual22.toFixed(1)} / ${totalTarget22.toFixed(1)}h`;
+      const pct = Math.min(100, Math.round((totalActual22 / totalTarget22) * 100));
+      document.getElementById("cumulPctStat").textContent = `${pct}% of 22-day winter break target`;
+
+      renderMasterTable();
+    }
+
+    function renderMasterTable() {
+      const table = document.getElementById("masterTable");
+      let thead = `<thead><tr><th>Task</th><th>Actual / 22d</th><th>Bank</th>`;
+      DATES.forEach((d, idx) => {
+        thead += `<th style="${idx === currentDayIndex ? 'color: var(--accent);' : ''}">${d.short}</th>`;
+      });
+      thead += `</tr></thead>`;
+
+      let tbody = `<tbody>`;
+      TASKS.forEach(task => {
+        let taskActualSum = 0;
+        DATES.forEach(d => {
+          taskActualSum += getEntry(d.iso, task.id).actual;
+        });
+        const target22 = task.target * TOTAL_DAYS;
+        const bankLeft = getTotalBankAcrossAllDays(task.id);
+
+        tbody += `<tr>
+          <td>${task.name}</td>
+          <td><strong>${taskActualSum.toFixed(1)}</strong> / ${target22}h</td>
+          <td style="color: ${bankLeft > 0 ? 'var(--amber)' : 'var(--muted)'};">${bankLeft > 0 ? '+' + bankLeft + 'h' : '0h'}</td>`;
+
+        DATES.forEach(d => {
+          const entry = getEntry(d.iso, task.id);
+          const eff = entry.actual + (entry.bankedUsed || 0);
+          let cls = "dot-empty";
+          let sym = "·";
+          if (entry.actual > task.target) {
+            cls = "dot-extra";
+            sym = "+";
+          } else if (entry.actual >= task.target) {
+            cls = "dot-done";
+            sym = "✓";
+          } else if ((entry.bankedUsed || 0) > 0 && eff >= task.target) {
+            cls = "dot-banked";
+            sym = "B";
+          } else if (entry.actual > 0) {
+            cls = "dot-done";
+            sym = "~";
+          }
+          tbody += `<td><span class="cell-dot ${cls}" title="${d.label}: ${entry.actual}h actual, ${entry.bankedUsed || 0}h banked">${sym}</span></td>`;
+        });
+
+        tbody += `</tr>`;
+      });
+      tbody += `</tbody>`;
+      table.innerHTML = thead + tbody;
+    }
+
+    document.getElementById("todayView").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const taskId = btn.dataset.id;
+      const task = TASKS.find(t => t.id === taskId);
+      const dateIso = DATES[currentDayIndex].iso;
+      const entry = getEntry(dateIso, taskId);
+
+      if (action === "toggle") {
+        const eff = entry.actual + (entry.bankedUsed || 0);
+        if (eff >= task.target) {
+          entry.actual = 0;
+          entry.bankedUsed = 0;
+        } else {
+          entry.actual = task.target;
+          entry.bankedUsed = 0;
+        }
+      } else if (action === "add") {
+        const delta = parseFloat(btn.dataset.delta);
+        entry.actual = Number((entry.actual + delta).toFixed(2));
+      } else if (action === "redeem") {
+        const amt = parseFloat(btn.dataset.amount);
+        entry.bankedUsed = Number(((entry.bankedUsed || 0) + amt).toFixed(2));
+      }
+
+      saveState();
+      render();
+    });
+
+    document.getElementById("todayView").addEventListener("change", (e) => {
+      const input = e.target.closest("input[data-action='input']");
+      if (!input) return;
+      const taskId = input.dataset.id;
+      const dateIso = DATES[currentDayIndex].iso;
+      const entry = getEntry(dateIso, taskId);
+      const val = Math.max(0, parseFloat(input.value) || 0);
+      entry.actual = Number(val.toFixed(2));
+      saveState();
+      render();
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      if (currentDayIndex > 0) {
+        currentDayIndex--;
+        render();
+      }
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      if (currentDayIndex < TOTAL_DAYS - 1) {
+        currentDayIndex++;
+        render();
+      }
+    });
+
+    document.getElementById("jumpTodayBtn").addEventListener("click", () => {
+      currentDayIndex = getDefaultDayIndex();
+      render();
+    });
+
+    document.getElementById("tabToday").addEventListener("click", () => {
+      document.getElementById("tabToday").classList.add("active");
+      document.getElementById("tabMaster").classList.remove("active");
+      document.getElementById("todayView").classList.remove("hidden");
+      document.getElementById("masterView").classList.add("hidden");
+    });
+
+    document.getElementById("tabMaster").addEventListener("click", () => {
+      document.getElementById("tabMaster").classList.add("active");
+      document.getElementById("tabToday").classList.remove("active");
+      document.getElementById("masterView").classList.remove("hidden");
+      document.getElementById("todayView").classList.add("hidden");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `winter_break_tracker_backup_${DATES[currentDayIndex].iso}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && typeof parsed.logs === "object") {
+            state = parsed;
+            saveState();
+            render();
+            alert("Backup restored successfully!");
+          }
+        } catch (err) {
+          alert("Invalid JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    setInterval(() => {
+      const nowDay = new Date().toDateString();
+      if (nowDay !== lastKnownCalendarDay) {
+        lastKnownCalendarDay = nowDay;
+        currentDayIndex = getDefaultDayIndex();
+        render();
+      }
+    }, 30000);
+
+    render();
+  </script>
+</body>
+</html>
